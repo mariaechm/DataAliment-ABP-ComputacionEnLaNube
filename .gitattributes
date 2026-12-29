@@ -1,0 +1,3 @@
+# mvnw debe conservar saltos de línea LF para ejecutarse dentro de Linux (contenedor)
+mvnw text eol=lf
+*.sh text eol=lf

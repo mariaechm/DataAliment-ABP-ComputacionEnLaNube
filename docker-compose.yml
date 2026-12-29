@@ -1,13 +1,25 @@
+# =====================================================================
+#  DataAliment - Composicion de servicios (APE 09)
+#  Servicios: db (MySQL 8.4) y app (Spring Boot + Vaadin)
+#  Red: backend (bridge)   Volumen: mysql-datos (persistencia)
+#  Las credenciales se leen del archivo .env (ver .env.example)
+# =====================================================================
 services:
   db:
     image: mysql:8.4
+    container_name: dataaliment-db
+    restart: unless-stopped
     environment:
-      MYSQL_ROOT_PASSWORD: root_local
-      MYSQL_DATABASE: diarioAlimentacion_db
-      MYSQL_USER: alimentacion
-      MYSQL_PASSWORD: clave_local
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+      MYSQL_DATABASE: ${MYSQL_DATABASE}
+      MYSQL_USER: ${MYSQL_USER}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD}
+      TZ: America/Guayaquil
     volumes:
       - mysql-datos:/var/lib/mysql
+    networks:
+      - backend
+    # Sin "ports": la base solo es accesible desde la red interna backend
     healthcheck:
       test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -u$$MYSQL_USER -p$$MYSQL_PASSWORD"]
       interval: 5s
@@ -16,23 +28,33 @@ services:
       start_period: 30s
 
   app:
-    build: .
-    image: sistema-alimentacion:local
-    ports:
-      - "127.0.0.1:8080:8080"
-    environment:
-      MYSQLHOST: db
-      MYSQLPORT: 3306
-      MYSQLDATABASE: diarioAlimentacion_db
-      MYSQLUSER: alimentacion
-      MYSQLPASSWORD: clave_local
-      TZ: America/Guayaquil
-      # Se usan solo si la base todavía no tiene ningún administrador
-      ADMIN_EMAIL: admin@dataaliment.local
-      ADMIN_PASSWORD: admin_local
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: dataaliment:multistage
+    container_name: dataaliment-app
+    restart: unless-stopped
     depends_on:
       db:
         condition: service_healthy
+    environment:
+      MYSQLHOST: db            # nombre del servicio = nombre DNS en la red backend
+      MYSQLPORT: 3306
+      MYSQLDATABASE: ${MYSQL_DATABASE}
+      MYSQLUSER: ${MYSQL_USER}
+      MYSQLPASSWORD: ${MYSQL_PASSWORD}
+      ADMIN_EMAIL: ${ADMIN_EMAIL}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD}
+    ports:
+      - "127.0.0.1:${APP_PORT:-8080}:8080"
+    networks:
+      - backend
+
+networks:
+  backend:
+    name: dataaliment-backend
+    driver: bridge
 
 volumes:
   mysql-datos:
+    name: dataaliment-mysql-datos

@@ -1,0 +1,21 @@
+# =====================================================================
+#  DataAliment - Despliegue en AWS (APE 10)
+#  EC2 (subred publica): solo el contenedor de la aplicacion
+#  Amazon RDS MySQL (subred privada): reemplaza al contenedor db
+#  La imagen se descarga del registro (no se compila en la EC2)
+# =====================================================================
+services:
+  app:
+    image: ${IMAGE}
+    container_name: dataaliment-app
+    restart: unless-stopped
+    environment:
+      MYSQLHOST: ${RDS_ENDPOINT}     # endpoint privado de RDS
+      MYSQLPORT: 3306
+      MYSQLDATABASE: ${MYSQL_DATABASE}
+      MYSQLUSER: ${MYSQL_USER}
+      MYSQLPASSWORD: ${MYSQL_PASSWORD}
+      ADMIN_EMAIL: ${ADMIN_EMAIL}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD}
+    ports:
+      - "80:8080"                    # HTTP publico -> puerto de la app

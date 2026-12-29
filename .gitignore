@@ -14,3 +14,7 @@ src/main/frontend/generated/
 vite.generated.ts
 
 application-local.properties
+
+# Variables con contraseñas (no subir)
+.env
+deploy/.env

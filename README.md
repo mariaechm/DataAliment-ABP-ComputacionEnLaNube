@@ -6,7 +6,10 @@ Hay dos roles. El administrador gestiona el catálogo de alimentos y consulta la
 
 ## Ejecutar con Docker
 
+Primero se crea el archivo de variables a partir de la plantilla y se cambian las contraseñas:
+
 ```bash
+cp .env.example .env            # En Windows: copy .env.example .env
 docker compose up -d --build
 ```
 
@@ -53,8 +56,43 @@ Los días que ya tienen alimentos no se tocan. Si se repite otro día, completa 
 
 El primer administrador se crea al arrancar, solo si la base no tiene ninguno. Cambiar esas variables después no modifica una cuenta que ya existe. Los clientes se registran desde la pantalla de inicio.
 
-Los valores de `docker-compose.yml` son para desarrollo local y hay que cambiarlos en un servidor.
+Las contraseñas se leen del archivo `.env`, que no se sube al repositorio. Si el puerto 8080 está ocupado, se cambia `APP_PORT` en el `.env`.
 
 ## Health check
 
 `GET /salud` responde `OK` con código 200 cuando la aplicación está levantada. No consulta la base de datos.
+
+## Despliegue en AWS (EC2 + RDS)
+
+Arquitectura: la imagen se publica en Docker Hub; la instancia **EC2** (subred pública) ejecuta solo el contenedor de la aplicación en el puerto 80, y la base de datos es **Amazon RDS for MySQL** en subredes privadas, sin acceso público. El grupo de seguridad de RDS solo acepta el puerto 3306 desde el grupo de seguridad de la EC2.
+
+```text
+Internet ──HTTP 80──► EC2 (subred pública, Docker: app) ──3306──► RDS MySQL (subred privada)
+```
+
+1. Publicar la imagen desde un equipo con Docker:
+
+```bash
+docker login
+docker tag dataaliment:multistage USUARIO/dataaliment:1.0
+docker push USUARIO/dataaliment:1.0
+```
+
+2. Crear RDS for MySQL 8.4 en subredes privadas (acceso público: **No**), con la base inicial `diarioAlimentacion_db`.
+3. Lanzar una EC2 Amazon Linux 2023 en la subred pública con `deploy/user-data.sh` como *User data*. Grupo de seguridad: HTTP 80 desde Internet y SSH 22 solo desde la IP del administrador.
+4. En la EC2:
+
+```bash
+git clone <URL-de-este-repositorio> dataaliment && cd dataaliment
+cp deploy/.env.aws.example deploy/.env      # completar IMAGE, RDS_ENDPOINT y contraseñas
+docker compose --env-file deploy/.env -f deploy/docker-compose.aws.yml up -d
+docker compose --env-file deploy/.env -f deploy/docker-compose.aws.yml logs -f app
+```
+
+5. Cargar el catálogo en RDS (después del primer arranque, cuando Hibernate ya creó las tablas):
+
+```bash
+mysql -h <RDS_ENDPOINT> -u <usuario> -p diarioAlimentacion_db < datos/alimentos.sql
+```
+
+La aplicación queda en `http://<IP-pública-de-la-EC2>`. El archivo `deploy/.env` está en `.gitignore`.

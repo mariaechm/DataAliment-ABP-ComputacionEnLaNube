@@ -1,0 +1,14 @@
+# =====================================================================
+#  DataAliment - Dockerfile de UNA sola etapa (solo para comparar tamano)
+#  La imagen final conserva el JDK, Maven, Node, las dependencias
+#  descargadas y el codigo fuente. No se usa en docker-compose.
+# =====================================================================
+FROM eclipse-temurin:21-jdk
+WORKDIR /app
+COPY . .
+RUN sed -i 's/\r$//' mvnw && chmod +x mvnw \
+ && ./mvnw -B clean package -DskipTests \
+ && cp target/*.jar /app/app.jar
+EXPOSE 8080
+ENTRYPOINT ["java", "-jar", "/app/app.jar"]
+CMD ["--spring.profiles.active=prod"]

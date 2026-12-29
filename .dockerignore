@@ -1,0 +1,16 @@
+# Archivos que no se envían al contexto de construcción de Docker
+.git
+.gitignore
+.gitattributes
+.idea
+.vscode
+target
+node_modules
+src/main/frontend/generated
+docs
+*.md
+.env
+.env.example
+docker-compose.yml
+Dockerfile*
+datos
