@@ -1,0 +1,38 @@
+services:
+  db:
+    image: mysql:8.4
+    environment:
+      MYSQL_ROOT_PASSWORD: root_local
+      MYSQL_DATABASE: diarioAlimentacion_db
+      MYSQL_USER: alimentacion
+      MYSQL_PASSWORD: clave_local
+    volumes:
+      - mysql-datos:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -u$$MYSQL_USER -p$$MYSQL_PASSWORD"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 30s
+
+  app:
+    build: .
+    image: sistema-alimentacion:local
+    ports:
+      - "127.0.0.1:8080:8080"
+    environment:
+      MYSQLHOST: db
+      MYSQLPORT: 3306
+      MYSQLDATABASE: diarioAlimentacion_db
+      MYSQLUSER: alimentacion
+      MYSQLPASSWORD: clave_local
+      TZ: America/Guayaquil
+      # Se usan solo si la base todavía no tiene ningún administrador
+      ADMIN_EMAIL: admin@dataaliment.local
+      ADMIN_PASSWORD: admin_local
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  mysql-datos:

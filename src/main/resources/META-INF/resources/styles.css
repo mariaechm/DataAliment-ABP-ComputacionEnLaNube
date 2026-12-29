@@ -1,0 +1,705 @@
+/* --- COLORES DEL SISTEMA: salen de los verdes del inicio de sesión --- */
+
+html {
+  --verde: green;            /* logo y botones principales */
+  --verde-oscuro: #0d4a12;   /* menú lateral, igual que el degradado del login */
+  --verde-texto: #0b5a12;    /* títulos y enlaces sobre fondo claro */
+  --verde-claro: #cde6c2;    /* opción activa y día de hoy */
+  --verde-suave: #ebf5e7;    /* encabezados y fondos */
+
+  /* Vaadin usa estos nombres para botones, enlaces, foco y campos */
+  --lumo-primary-color: var(--verde);
+  --lumo-primary-color-50pct: rgb(0 128 0 / 50%);
+  --lumo-primary-color-10pct: rgb(0 128 0 / 10%);
+  --lumo-primary-text-color: var(--verde-texto);
+  --lumo-primary-contrast-color: #fff;
+}
+
+.fondo-suave {
+  background-color: var(--verde-suave);
+}
+
+/* --- MENÚ LATERAL --- */
+
+vaadin-app-layout::part(drawer) {
+  border: 0;
+  background: var(--verde-oscuro);
+}
+
+/* El logo conserva su verde sobre una base clara */
+.menu-logo {
+  padding: var(--lumo-space-s);
+  border-radius: var(--lumo-border-radius-l);
+  background: #fff;
+  color: var(--verde);
+}
+
+.menu-nombre {
+  color: #fff;
+  font-weight: 700;
+}
+
+vaadin-side-nav {
+  --lumo-primary-color-50pct: #fff; /* borde de foco visible sobre el verde oscuro */
+  padding: 0 var(--lumo-space-s);
+}
+
+vaadin-side-nav-item,
+vaadin-side-nav-item vaadin-icon {
+  color: #fff;
+}
+
+vaadin-side-nav-item::part(content) {
+  border-radius: var(--lumo-border-radius-m);
+}
+
+vaadin-side-nav-item:not([current])::part(content):hover {
+  background: rgb(255 255 255 / 14%);
+}
+
+vaadin-side-nav-item[current]::part(content) {
+  background: var(--verde-claro);
+}
+
+vaadin-side-nav-item[current],
+vaadin-side-nav-item[current] vaadin-icon {
+  color: var(--verde-oscuro);
+  font-weight: 600;
+}
+
+vaadin-button.menu-salir {
+  background: #fdeceb;
+  color: #a81a12;
+}
+
+/* --- BOTONES SECUNDARIOS Y TABLAS --- */
+
+vaadin-button.boton-contorno {
+  border: 1px solid var(--verde);
+  background: #fff;
+  color: var(--verde-texto);
+}
+
+vaadin-button.boton-contorno:hover {
+  background: var(--verde-suave);
+}
+
+vaadin-button.boton-eliminar {
+  background: #fdeceb;
+  color: #a81a12;
+}
+
+vaadin-button.boton-eliminar:hover {
+  background: #f9d6d3;
+}
+
+vaadin-grid::part(header-cell) {
+  background: var(--verde-suave);
+  color: var(--verde-texto);
+  font-weight: 600;
+}
+
+vaadin-grid[theme~="row-stripes"]::part(odd-row-cell) {
+  background: #fff;
+}
+
+vaadin-grid[theme~="row-stripes"]::part(even-row-cell) {
+  background: #f5faf3;
+}
+
+.lista-consumo vaadin-grid-cell-content,
+.tabla-datos vaadin-grid-cell-content {
+  padding-right: var(--lumo-space-s);
+  padding-left: var(--lumo-space-s);
+}
+
+.lista-consumo-cantidad {
+  display: none;
+}
+
+@media (max-width: 600px) {
+  .lista-consumo-cantidad {
+    display: block;
+    color: var(--lumo-secondary-text-color);
+    font-size: var(--lumo-font-size-s);
+  }
+}
+
+/* --- REGISTRO DE CONSUMO --- */
+
+/* Un color por comida: tarjetas, resumen y barras */
+.tono-desayuno { --tono: 240 180 30; }
+.tono-almuerzo { --tono: 60 160 75; }
+.tono-cena { --tono: 70 140 215; }
+.tono-entretiempos { --tono: 245 140 85; }
+
+.consumo-tarjetas {
+  display: grid;
+  grid-template-rows: repeat(2, auto);
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  gap: var(--lumo-space-m);
+  width: 100%;
+}
+
+.consumo-tarjeta {
+  overflow: hidden;
+  border: 1px solid rgb(var(--tono) / 50%);
+  border-radius: var(--lumo-border-radius-l);
+  background: rgb(var(--tono) / 12%);
+}
+
+.consumo-tarjeta-titulo {
+  background: rgb(var(--tono) / 35%);
+}
+
+.consumo-tarjeta-titulo h3 {
+  margin: 0;
+  font-size: var(--lumo-font-size-s);
+  font-weight: 700;
+}
+
+.consumo-alimento {
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 var(--lumo-space-m);
+  padding: var(--lumo-space-s) var(--lumo-space-m);
+  box-sizing: border-box;
+  border: 1px solid rgb(var(--tono) / 40%);
+  border-radius: var(--lumo-border-radius-m);
+  background: #fff;
+}
+
+.consumo-alimento-nombre {
+  font-weight: 600;
+}
+
+.consumo-ver-lista {
+  align-self: center;
+  margin: auto 0 var(--lumo-space-m);
+}
+
+.consumo-seccion {
+  display: flex;
+  align-items: center;
+  gap: var(--lumo-space-s);
+  margin: 0 0 var(--lumo-space-m);
+  color: var(--verde-texto);
+}
+
+.consumo-seccion vaadin-icon {
+  flex: none;
+  width: 1.25rem;
+  height: 1.25rem;
+}
+
+.consumo-horario {
+  border: 1px solid rgb(var(--tono) / 50%);
+  border-radius: var(--lumo-border-radius-l);
+  background: rgb(var(--tono) / 22%);
+}
+
+.consumo-barra {
+  background: rgb(var(--tono) / 70%);
+}
+
+@media (max-width: 700px) {
+  .consumo-tarjetas {
+    grid-template-rows: none;
+    grid-auto-columns: auto;
+    grid-auto-flow: row;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .consumo-alimento {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
+
+/* --- RESUMEN SEMANAL (todas las clases empiezan con semana) --- */
+
+.semana {
+  max-width: 56rem;
+}
+
+.semana > p,
+.semana-grafico > p {
+  margin: var(--lumo-space-m) 0 0;
+  color: var(--lumo-secondary-text-color);
+  font-size: var(--lumo-font-size-s);
+}
+
+.semana-grafico > p {
+  margin: 0 0 var(--lumo-space-m);
+}
+
+.semana-datos {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--lumo-space-m);
+  margin-bottom: var(--lumo-space-m);
+}
+
+.semana-dato {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: var(--lumo-space-m);
+  border-radius: var(--lumo-border-radius-l);
+  background: var(--verde-suave);
+}
+
+.semana-dato-nombre {
+  font-size: var(--lumo-font-size-s);
+}
+
+.semana-dato-valor {
+  color: var(--verde-texto);
+  font-size: var(--lumo-font-size-xl);
+  font-weight: 700;
+}
+
+.semana-grafico {
+  padding: var(--lumo-space-m);
+  border: 1px solid var(--verde-claro);
+  border-radius: var(--lumo-border-radius-l);
+}
+
+.semana-promedios h3,
+.semana-grafico h3 {
+  margin: 0 0 var(--lumo-space-s);
+  font-size: var(--lumo-font-size-m);
+}
+
+.semana-barras {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  text-align: center;
+}
+
+.semana-barras li {
+  display: flex;
+  flex-direction: column;
+}
+
+.semana-columna {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: center;
+  height: 15rem;
+  margin-bottom: var(--lumo-space-s);
+  border-bottom: 1px solid var(--lumo-contrast-30pct);
+}
+
+/* --alto va de 0 a 1 y lo calcula la vista según el día con más calorías */
+.semana-barra {
+  width: 55%;
+  max-width: 3rem;
+  height: calc(var(--alto) * 13rem);
+  border-radius: 4px 4px 0 0;
+  background: var(--verde);
+}
+
+.semana-barras li:hover .semana-barra {
+  background: var(--verde-oscuro);
+}
+
+.semana-valor {
+  margin-bottom: var(--lumo-space-xs);
+  font-size: var(--lumo-font-size-s);
+  font-weight: 600;
+}
+
+.semana-sin-datos {
+  margin-bottom: var(--lumo-space-xs);
+  color: var(--lumo-secondary-text-color);
+  font-size: var(--lumo-font-size-xs);
+  line-height: 1.2;
+}
+
+.semana-dia {
+  font-size: var(--lumo-font-size-s);
+  font-weight: 600;
+}
+
+.semana-numero {
+  color: var(--lumo-secondary-text-color);
+  font-size: var(--lumo-font-size-s);
+}
+
+@media (max-width: 600px) {
+  .semana-datos {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--lumo-space-s);
+  }
+
+  .semana-dato {
+    padding: var(--lumo-space-s) var(--lumo-space-m);
+  }
+
+  .semana-grafico {
+    padding: var(--lumo-space-m) var(--lumo-space-s);
+  }
+}
+
+/* --- LISTADO DE USUARIOS --- */
+
+.usuario-correo {
+  overflow-wrap: anywhere;
+}
+
+/* --- INICIO DE SESIÓN (todas las clases empiezan con login-) --- */
+
+.login-vista {
+  --login-verde: var(--verde); /* el mismo verde del logo en el menú */
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  min-height: 100vh;
+  min-height: 100dvh;
+  background: var(--lumo-base-color);
+}
+
+/* Panel visual */
+.login-visual {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+  background: var(--login-verde);
+}
+
+.login-imagen {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 30%;
+}
+
+.login-visual::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to top, rgb(0 60 0 / 95%) 0%, rgb(0 75 0 / 85%) 25%, rgb(0 128 0 / 15%) 60%);
+}
+
+.login-lema {
+  position: absolute;
+  z-index: 1;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  padding: clamp(1.5rem, 4vw, 3.5rem);
+}
+
+.login-lema h2 {
+  margin: 0;
+  color: #fff;
+  font-size: clamp(1.75rem, 3vw, 2.5rem);
+  line-height: 1.15;
+}
+
+.login-lema p {
+  max-width: 30rem;
+  margin: var(--lumo-space-s) 0 0;
+  color: #fff;
+  font-size: var(--lumo-font-size-l);
+}
+
+/* Panel del formulario */
+.login-formulario {
+  display: flex;
+  padding: var(--lumo-space-l);
+  box-sizing: border-box;
+}
+
+.login-contenido {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 26rem;
+  margin: auto;
+}
+
+.login-logo {
+  display: flex;
+  align-items: center;
+  gap: var(--lumo-space-s);
+  margin-bottom: var(--lumo-space-l);
+  color: var(--login-verde);
+  font-size: var(--lumo-font-size-xxl);
+  font-weight: 700;
+}
+
+.login-logo vaadin-icon {
+  width: 48px;
+  height: 48px;
+}
+
+.login-contenido h1 {
+  margin: 0;
+  font-size: var(--lumo-font-size-xxl);
+}
+
+.login-bienvenida {
+  margin: var(--lumo-space-xs) 0 var(--lumo-space-m);
+  color: var(--lumo-secondary-text-color);
+}
+
+.login-aviso {
+  margin-bottom: var(--lumo-space-s);
+  padding: var(--lumo-space-s) var(--lumo-space-m);
+  border-radius: var(--lumo-border-radius-m);
+  background: var(--lumo-error-color-10pct);
+  color: var(--lumo-error-text-color);
+  font-size: var(--lumo-font-size-s);
+}
+
+.login-aviso:empty {
+  margin: 0;
+  padding: 0;
+}
+
+.login-opciones {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--lumo-space-xs) var(--lumo-space-m);
+  margin: var(--lumo-space-s) 0 var(--lumo-space-m);
+}
+
+/* Botón: desactivado significa que se están comprobando los datos */
+.login-boton-cargando,
+.login-boton[disabled] .login-boton-texto {
+  display: none;
+}
+
+.login-boton[disabled] .login-boton-cargando {
+  display: inline-flex;
+  color: var(--lumo-body-text-color);
+  align-items: center;
+  gap: var(--lumo-space-s);
+}
+
+.login-boton-cargando::before {
+  content: "";
+  width: 1em;
+  height: 1em;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: login-giro 0.8s linear infinite;
+}
+
+@keyframes login-giro {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.login-registro {
+  margin: var(--lumo-space-m) 0 0;
+  text-align: center;
+}
+
+.login-registro a:focus-visible {
+  outline: 2px solid var(--lumo-primary-color);
+  outline-offset: 2px;
+  border-radius: var(--lumo-border-radius-s);
+}
+
+/* Tablet vertical y móvil: el panel visual pasa a ser un banner */
+@media (max-width: 860px) {
+  .login-vista {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
+  }
+
+  .login-visual {
+    position: relative;
+    height: clamp(9rem, 26vh, 16rem);
+  }
+
+  .login-imagen {
+    object-position: 50% 38%;
+  }
+
+  .login-lema {
+    padding: var(--lumo-space-m) var(--lumo-space-l);
+  }
+
+  .login-lema h2 {
+    font-size: var(--lumo-font-size-xl);
+  }
+
+  .login-lema p {
+    display: none;
+  }
+
+  .login-logo {
+    justify-content: center;
+    margin-bottom: var(--lumo-space-m);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .login-boton-cargando::before {
+    animation-duration: 3s;
+  }
+}
+
+/* --- CATÁLOGO DE ALIMENTOS (todas las clases empiezan con catalogo) --- */
+
+.catalogo {
+  width: 100%;
+  max-width: 76rem;
+  margin: 0 auto;
+  padding: var(--lumo-space-l);
+  box-sizing: border-box;
+}
+
+.catalogo-volver {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--lumo-space-s);
+  min-height: var(--lumo-size-m);
+  margin-bottom: var(--lumo-space-s);
+}
+
+.catalogo-volver vaadin-icon {
+  width: 1rem;
+  height: 1rem;
+}
+
+.catalogo-encabezado h2 {
+  margin: 0;
+  font-size: var(--lumo-font-size-xxl);
+  outline: none;
+}
+
+.catalogo-encabezado p {
+  margin: var(--lumo-space-xs) 0 var(--lumo-space-m);
+  color: var(--lumo-secondary-text-color);
+}
+
+.catalogo-orden {
+  width: 11rem;
+  margin-bottom: var(--lumo-space-m);
+}
+
+.catalogo-tarjetas {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--lumo-space-m);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.catalogo-tarjeta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--lumo-space-s);
+  height: 100%;
+  padding: var(--lumo-space-l);
+  box-sizing: border-box;
+  border: 1px solid rgb(var(--tono) / 45%);
+  border-radius: var(--lumo-border-radius-m);
+  background: rgb(var(--tono) / 20%);
+  color: var(--lumo-body-text-color);
+}
+
+.catalogo-tarjeta:hover {
+  border-color: rgb(var(--tono));
+  background: rgb(var(--tono) / 30%);
+  text-decoration: none;
+}
+
+/* Un color por categoría, tomados de la ilustración del inicio de sesión */
+.catalogo-fruta { --tono: 220 70 50; }
+.catalogo-verdura { --tono: 40 145 60; }
+.catalogo-legumbres { --tono: 150 95 45; }
+.catalogo-carnes { --tono: 200 60 110; }
+.catalogo-lacteos { --tono: 50 125 205; }
+.catalogo-cereal { --tono: 225 160 20; }
+.catalogo-grasas { --tono: 150 175 30; }
+.catalogo-pescados { --tono: 15 150 165; }
+.catalogo-otros { --tono: 120 95 195; }
+
+.catalogo-tarjeta:focus-visible,
+.catalogo-volver:focus-visible {
+  outline: 2px solid var(--lumo-primary-color);
+  outline-offset: 2px;
+  border-radius: var(--lumo-border-radius-m);
+}
+
+.catalogo-tarjeta-nombre {
+  display: block;
+  font-size: var(--lumo-font-size-xl);
+  font-weight: 700;
+}
+
+.catalogo-tarjeta-conteo {
+  display: block;
+  font-size: var(--lumo-font-size-s);
+}
+
+.catalogo-tarjeta vaadin-icon {
+  flex: none;
+  width: 1.125rem;
+  height: 1.125rem;
+  color: color-mix(in srgb, rgb(var(--tono)) 65%, black);
+}
+
+/* Un alimento en un solo bloque, para pantallas angostas */
+.catalogo-resumen {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--lumo-space-m);
+  padding: var(--lumo-space-xs) 0;
+  color: var(--lumo-secondary-text-color);
+  font-size: var(--lumo-font-size-s);
+}
+
+.catalogo-resumen-nombre {
+  flex-basis: 100%;
+  color: var(--lumo-body-text-color);
+  font-size: var(--lumo-font-size-m);
+  font-weight: 600;
+}
+
+.catalogo-acciones {
+  gap: var(--lumo-space-xs);
+}
+
+@media (max-width: 860px) {
+  .catalogo {
+    padding: var(--lumo-space-m);
+  }
+
+  .catalogo-tarjetas {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--lumo-space-s);
+  }
+
+  .catalogo-tarjeta {
+    padding: var(--lumo-space-m);
+  }
+
+  .catalogo-tarjeta-nombre {
+    font-size: var(--lumo-font-size-l);
+  }
+
+  .catalogo-acciones {
+    flex-direction: column;
+    align-items: stretch;
+  }
+}
