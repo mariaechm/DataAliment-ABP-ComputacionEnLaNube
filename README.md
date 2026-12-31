@@ -44,6 +44,12 @@ docker compose exec -T -e CORREO=cliente@ejemplo.com db sh -c 'mysql -u"$MYSQL_U
 ```
 
 Los días que ya tienen alimentos no se tocan. Si se repite otro día, completa solo las fechas que falten.
+## Tamaño de la imagen
+
+| Imagen | Tamaño en disco |
+| --- | --- |
+| `dataaliment:single` (una etapa) | 1,45 GB |
+| `dataaliment:multistage` | 436 MB |
 
 ## Variables de entorno
 
